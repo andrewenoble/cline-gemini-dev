@@ -1,6 +1,13 @@
 Potts Model Simulation (Wolff Algorithm)
 =========================================
 
+.. note::
+
+   **Source Code**: The complete source code, issue tracker, and CI/CD pipelines are available on GitHub at
+   `andrewenoble/cline-gemini-dev <https://github.com/andrewenoble/cline-gemini-dev>`_.
+   View the core simulation algorithm in `src/cline_gemini_dev/potts.py <https://github.com/andrewenoble/cline-gemini-dev/blob/main/src/cline_gemini_dev/potts.py>`_.
+
+
 This package provides a simulation of the 2D `Potts model <https://en.wikipedia.org/wiki/Potts_model>`_
 on a square lattice with periodic boundary conditions using the **Wolff cluster algorithm**.
 
