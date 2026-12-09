@@ -1,38 +1,78 @@
 Appendix: Agentic Coding Case Studies
 ======================================
 
-This appendix documents turn-by-turn sessions between domain researchers and an AI coding agent
-(Cline with Gemini Flash). Its goal is to provide practical training examples for statistical physics
-professors and computational scientists who are new to agentic workflows.
+This appendix documents turn-by-turn development sessions between domain researchers and an AI coding agent
+(Cline with Gemini Flash). Its goal is to provide practical, repeatable training examples for statistical physics
+professors and computational scientists who are new to agentic development workflows.
 
-What is an Agentic Coding Environment?
----------------------------------------
+.. note::
 
-Unlike standard chatbots that only generate text snippets, an **AI coding agent**:
+   **Target Audience**: Computational physicists and research software developers seeking to understand
+   how autonomous agents handle tool execution, environment isolation, self-correction, and physics validation.
 
-1. **Has Direct Tools**: It executes terminal commands (`uv`, `pytest`, `git`), reads repository files, edits code, and builds documentation.
-2. **Operates in an Action-Observation Loop**:
-   - *Plan*: Understands the physics requirement (e.g., Hamiltonian, coupling $J$, cluster percolation).
-   - *Act*: Creates code or tests.
-   - *Observe*: Runs compilers, linters (`ruff`), type checkers (`mypy`), and test suites (`pytest`).
-   - *Self-Correct*: Fixes errors autonomously when a test or build fails before presenting the final result.
-3. **Maintains Reproducibility**: Adheres to strict environment isolation (e.g., using `uv` environments).
+Core Principles of Agentic Development
+--------------------------------------
 
-Session Case Studies
---------------------
+.. grid:: 1 2 3 3
+   :gutter: 3
+
+   .. grid-item-card:: 🛠️ Direct Tool Execution
+      :class-card: sd-border-primary
+
+      Unlike conversational LLMs that produce unverified markdown, an agent operates inside the repository:
+      running terminal commands, managing isolated ``uv`` virtual environments, and executing test suites.
+
+   .. grid-item-card:: 🔁 Action-Observation Loop
+      :class-card: sd-border-info
+
+      The agent works iteratively: formulate a plan $\rightarrow$ edit files $\rightarrow$ observe compiler,
+      linter, and test outputs $\rightarrow$ self-correct syntax, type, or runtime errors automatically.
+
+   .. grid-item-card:: ⚛️ Grounded in Physics
+      :class-card: sd-border-success
+
+      Physical principles (e.g. infinite/zero temperature limits, exact duality relations, energy conservation)
+      are translated directly into executable unit tests that ground the model's outputs in scientific ground truth.
+
+Available Case Studies
+----------------------
+
+.. grid:: 1 2 2 2
+   :gutter: 3
+
+   .. grid-item-card:: Session 1: Potts Model & Wolff Algorithm
+      :link: session_01_potts_wolff
+      :link-type: doc
+
+      Initial bootstrap of the pure-Python 2D Potts model simulation using the Wolff cluster algorithm,
+      CLI runner, initial unit tests, and baseline Sphinx documentation.
+
+   .. grid-item-card:: Session 2: CI/CD, Static Typing (`ty`), & PyData Theme
+      :link: session_02_ci_cd_pydata
+      :link-type: doc
+
+      Migration from ``mypy`` to Astral's ``ty`` type checker, 100% pytest test coverage, automated GitHub
+      Pages deployment via ``gh`` API, and adoption of the wide scientific PyData Sphinx Theme.
 
 .. toctree::
    :maxdepth: 2
+   :hidden:
 
    session_01_potts_wolff
+   session_02_ci_cd_pydata
 
 Extending This Appendix
 -----------------------
 
-When completing a milestone or development session, a new session document (e.g., ``session_02_<topic>.rst``)
-can be added here to record:
+.. tip::
 
-1. User prompts and steering choices.
-2. Agent tool interactions and error recoveries.
-3. Physics principles implemented and verified.
-4. Key pedagogical takeaways for computational physicists.
+   Whenever a development milestone is reached, a new session document (e.g., ``session_03_<topic>.rst``)
+   can be added to this appendix to preserve the pedagogical record.
+
+To add a new session case study:
+
+1. **Create File**: Add ``docsrc/appendix/session_XX_<topic>.rst``.
+2. **Document Turns**: Record user prompts, tool calls, and key agent self-corrections.
+3. **Include Takeaways**: Explain the pedagogical takeaways for academic colleagues.
+4. **Register in Index**: Add the filename to the ``toctree`` above.
+
