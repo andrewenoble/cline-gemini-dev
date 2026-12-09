@@ -1,0 +1,5 @@
+- Always manage Python dependencies using `uv add` and run code with `uv run`
+- Never use global `pip install`
+- Format code and check types before finishing a task
+- Keep edits modular and scoped to the requested feature
+- When completing a task/session ("COMPLETED" output turn), prompt the user with the option to append a turn-by-turn session summary case study to the Sphinx documentation under `docsrc/appendix/`
