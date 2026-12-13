@@ -1,129 +1,89 @@
-Potts Model Simulation (Wolff Algorithm)
-=========================================
+Critical Synchronization & Ising Universality in Spatial Populations
+=====================================================================
 
 .. note::
 
-   **Source Code**: The complete source code, issue tracker, and CI/CD pipelines are available on GitHub at
+   **Source Code & Scientific Context**: This repository reproduces and extends the computational results of
+   **Noble, Machta & Hastings** (*Nature Communications* 6:6664, 2015:
+   `Emergent long-range synchronization of oscillating ecological populations without external forcing described by Ising universality <https://doi.org/10.1038/ncomms7664>`_).
+   Full source code, tests, and CI/CD pipelines are available on GitHub at
    `andrewenoble/cline-gemini-dev <https://github.com/andrewenoble/cline-gemini-dev>`_.
-   View the core simulation algorithm in `src/cline_gemini_dev/potts.py <https://github.com/andrewenoble/cline-gemini-dev/blob/main/src/cline_gemini_dev/potts.py>`_.
+
+Overview & Scientific Scope
+---------------------------
+
+Synchrony of oscillating populations across geographic space has profound consequences for extinction risk,
+epidemic dynamics, and conservation ecology. The prevailing assumption in theoretical ecology has long been that
+synchronization across distances larger than the individual dispersal scale can only occur through spatially correlated
+environmental noise (the *Moran effect*).
+
+In contrast, **Noble et al. (2015)** demonstrated that long-range collective synchronization can emerge directly
+from local dispersal in the presence of strong, completely uncorrelated environmental noise. Near the onset of
+synchrony, the system undergoes a continuous phase transition governed by the **two-dimensional Ising universality class**
+of statistical physics.
+
+.. grid:: 1 1 3 3
+   :gutter: 2
+
+   .. grid-item-card:: 🌿 Coupled Map Lattices
+      :class-card: sd-border-primary
+
+      Simulate 2D landscapes of local populations regulated by non-linear maps (Ricker, Logistic, or user-defined callables) with multiplicative noise and local dispersal.
+
+   .. grid-item-card:: ⚛️ Potts & Ising Simulations
+      :class-card: sd-border-info
+
+      Simulate the 2D :math:`q`-state Potts model using the Wolff cluster Monte Carlo algorithm, avoiding critical slowing down near the exact critical temperature :math:`\beta_c`.
+
+   .. grid-item-card:: 📐 Universal Scaling Collapse
+      :class-card: sd-border-success
+
+      Perform finite-size scaling collapse across system sizes :math:`N = L^2` and collapse disparate non-equilibrium ecological models directly onto equilibrium Ising curves (Fig 2).
+
+Quickstart: The Three Core Commands
+-----------------------------------
+
+The workflow is organized into three dedicated command-line tools that feed into each other:
+
+.. grid:: 1 1 3 3
+   :gutter: 2
+
+   .. grid-item-card:: 1. Simulate Potts Model
+      :class-card: sd-border-primary
+
+      .. code-block:: bash
+
+         # 2D Ising (q=2) or Potts (q>=2)
+         uv run potts-stats -q 2 -L 64 \
+           --steps 2000 -o potts_stats.json
+
+   .. grid-item-card:: 2. Simulate Coupled Maps
+      :class-card: sd-border-info
+
+      .. code-block:: bash
+
+         # Spatial Ricker or Logistic map
+         uv run map-stats --map ricker \
+           -L 16 32 64 --steps 1000 -o map_stats.json
+
+   .. grid-item-card:: 3. Generate Scaling Collapse
+      :class-card: sd-border-success
+
+      .. code-block:: bash
+
+         # Output 6-panel Figure 2 plot
+         uv run plot-scaling \
+           --map-data map_stats.json \
+           --potts-data potts_stats.json \
+           -o fig2_scaling_collapse.png
 
 
-This package provides a simulation of the 2D `Potts model <https://en.wikipedia.org/wiki/Potts_model>`_
-on a square lattice with periodic boundary conditions using the **Wolff cluster algorithm**.
+Figure 2: Scaling Collapse in Ecological Models & Potts Universality
+--------------------------------------------------------------------
 
-The Potts model generalizes the Ising model to :math:`q` discrete spin states:
-
-.. math::
-
-   H = -J \sum_{\langle i, j \rangle} \delta_{\sigma_i, \sigma_j}, \quad \sigma_i \in \{0, 1, \dots, q-1\}
-
-The Wolff algorithm suppresses critical slowing down near phase transitions by flipping entire clusters
-of aligned spins at each Monte Carlo step with bond probability :math:`p = 1 - e^{-\beta J}`.
-
-How to Run the Simulation
--------------------------
-
-Command Line Interface (CLI)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Run a simulation directly with default parameters:
-
-.. code-block:: bash
-
-   uv run cline-gemini-dev
-
-Or customize lattice size :math:`L`, number of states :math:`q`, inverse temperature :math:`\beta`, and number of steps:
-
-.. code-block:: bash
-
-   # Run a 32x32 lattice with q=3 for 500 steps
-   uv run cline-gemini-dev --size 32 -q 3 --steps 500
-
-   # Run at specific inverse temperature beta with a fixed random seed
-   uv run cline-gemini-dev --size 16 -q 3 --beta 1.0051 --steps 200 --seed 42
-
-Output shows the summary statistics including final magnetization, total energy, and average cluster size:
-
-.. code-block:: text
-
-   === 2D Potts Model (Wolff Algorithm) ===
-   Lattice size: 16x16
-   States (q):   3
-   Beta:         1.0051 (beta_c = 1.0051)
-   Steps:        200
-   -----------------------------------------
-   Final Magnetization: 0.8125
-   Final Energy:        -392.0
-   Mean Cluster Size:   48.3 spins
-
-Python API
-~~~~~~~~~~
-
-Quick Run Function
-^^^^^^^^^^^^^^^^^^
-
-Use ``run_simulation`` to run a complete simulation and obtain a summary dictionary:
-
-.. code-block:: python
-
-   from cline_gemini_dev import run_simulation
-
-   results = run_simulation(
-       size=24,
-       q=3,
-       beta=1.0051,
-       steps=300,
-       seed=42,
-   )
-
-   print("Final magnetization:", results["final_magnetization"])
-   print("Mean cluster size:", results["mean_cluster_size"])
-
-Object-Oriented API
-^^^^^^^^^^^^^^^^^^^
-
-Use the ``PottsModel`` class for step-by-step control or custom measurements:
-
-.. code-block:: python
-
-   from cline_gemini_dev import PottsModel, critical_beta
-
-   # Exact critical inverse temperature for q=3
-   beta_c = critical_beta(q=3)
-
-   # Initialize a 16x16 lattice at the critical point
-   model = PottsModel(size=16, q=3, beta=beta_c, seed=42)
-
-   print("Initial magnetization:", model.magnetization())
-
-   # Run 50 Wolff steps and inspect cluster sizes
-   cluster_sizes = model.run(steps=50)
-   print("Flipped cluster sizes:", cluster_sizes[:5])
-   print("Final energy:", model.energy())
-   print("Final magnetization:", model.magnetization())
-
-Theoretical Reference
----------------------
-
-On a 2D square lattice, the exact critical inverse temperature is given by:
-
-.. math::
-
-   e^{\beta_c J} = 1 + \sqrt{q} \implies \beta_c = \frac{\ln(1 + \sqrt{q})}{J}
-
-* For :math:`q = 2` (Ising model): :math:`\beta_c = \ln(1 + \sqrt{2}) \approx 0.8814`
-* For :math:`q = 3`: :math:`\beta_c = \ln(1 + \sqrt{3}) \approx 1.0051`
-* For :math:`q = 4`: :math:`\beta_c = \ln(3) \approx 1.0986`
-
-At :math:`\beta < \beta_c` (high temperature), the system is disordered and magnetization :math:`M \approx 0`.
-At :math:`\beta > \beta_c` (low temperature), ordered domains form and :math:`M \to 1`.
-
-API Reference
-
-Critical Scaling Collapse & Fig 2 Reproduction
-----------------------------------------------
-
-This repository reproduces and extends the universal scaling collapse of **Noble, Machta & Hastings (Nature Communications 6:6664, 2015)**:
+Near the critical transition, spatial fluctuations exhibit universal power-law scaling relationships.
+Finite-size measurements of the order parameter :math:`m_L`, susceptibility :math:`\chi_L`, and second-moment
+fluctuation correlation length :math:`\xi_L` collapse onto universal curves governed by the 2D Ising universality class:
 
 .. math::
 
@@ -133,30 +93,29 @@ This repository reproduces and extends the universal scaling collapse of **Noble
 
    \xi_L = L F_\xi\left(a_{\mathrm{model}} L^{1/\nu} \tau\right)
 
-The three command-line tools generate simulation outputs and publication-grade plots:
-
-1. ``uv run potts-stats -q 2 -L 64 -o potts_stats.json``
-2. ``uv run map-stats --map ricker -L 16 32 64 -o map_stats.json``
-3. ``uv run plot-scaling --map-data map_stats.json --potts-data potts_stats.json -o fig2_scaling_collapse.png``
+where :math:`\tau` is the reduced control parameter:
+* In coupled map lattices: reduced noise level :math:`\tau_\lambda = (\lambda - \lambda_c)/\lambda`
+* In Potts/Ising models: reduced temperature :math:`\tau_T = (T - T_c)/T = (\beta_c - \beta)/\beta_c`
 
 .. figure:: _static/fig2_scaling_collapse.png
    :align: center
    :alt: Figure 2 Scaling Collapse (Noble et al., 2015)
-   :width: 90%
+   :width: 95%
 
-   **Figure 2 Scaling Collapse**: 6-panel reproduction of Noble et al. (Nature Communications 6:6664, 2015).
-
+   **Figure 2 Scaling Collapse Reproduction**:
+   **(a–c) Finite-size scaling collapse in the spatial Ricker model**: Measurements of :math:`L^{\beta/\nu} m_L`, :math:`L^{-\gamma/\nu} \chi_L`, and :math:`L^{-1} \xi_L` collapse across landscape sizes :math:`N = 256, 1024, 4096` (:math:`L = 16, 32, 64`) with 2D Ising exponents (:math:`\nu = 1, \beta = 1/8, \gamma = 7/4`).
+   **(d–f) Ising behaviour of ecological models (:math:`N = 4096`)**: Scaled statistics for the Ricker model collapse onto the 2D Ising model using model-dependent scaling prefactors :math:`a_{\mathrm{model}}` and :math:`b_{\mathrm{model}}` (:math:`a_{\mathrm{Ising}} = b_{\mathrm{Ising}} = 1; a_{\mathrm{Ricker}} = 2.60, b_{\mathrm{Ricker}} = 2.028`).
 
 Coupled Map Lattices & First-Class Functions
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+--------------------------------------------
 
-Spatial population dynamics are modeled on 2D square lattices with periodic boundary conditions, multiplicative white noise :math:`\lambda`, and dispersal fraction :math:`\epsilon`:
+Spatial populations are simulated on 2D square lattices with periodic boundary conditions, multiplicative white noise :math:`\lambda`, and dispersal fraction :math:`\epsilon`:
 
 .. math::
 
    X_{j, t+1} = (1 - \epsilon) X_{j, t} f(X_{j, t}) (1 + \lambda \xi_{j, t}) + \frac{\epsilon}{z} \sum_{k \in \mathcal{N}_j} X_{k, t} f(X_{k, t}) (1 + \lambda \xi_{k, t})
 
-Any Python callable ``f(x, r)`` can be provided as a first-class function. Built-in models include:
+The local per-capita growth function :math:`f(x, r)` is passed as a first-class Python callable. Built-in models include:
 
 * **Ricker Map**: :math:`f(x) = e^{r(1 - x)}` (:math:`r=2.3, \epsilon=0.1, \lambda_c=0.14131`)
 * **Logistic Map**: :math:`f(x) = r(1 - x)` (:math:`r=3.3, \epsilon=0.1, \lambda_c=0.05074`)
@@ -176,7 +135,32 @@ For generalized :math:`q`-cycles (:math:`q \ge 2`), the default order parameter 
 
    \Phi_j = \frac{1}{q} \sum_{k=0}^{q-1} e^{i 2\pi k / q} X_{k, j}
 
-Users may also supply their own custom order parameter callable via ``order_param_func`` to ``simulate_map_point`` and ``scan_map``.
+Users may also bring their own custom order parameter callable via ``order_param_func`` to ``simulate_map_point`` and ``scan_map``.
+
+2D Potts Model & Wolff Algorithm
+--------------------------------
+
+The 2D Potts model Hamiltonian generalizes the Ising model to :math:`q` discrete states:
+
+.. math::
+
+   H = -J \sum_{\langle i, j \rangle} \delta_{\sigma_i, \sigma_j}, \quad \sigma_i \in \{0, 1, \dots, q-1\}
+
+The Wolff cluster algorithm flips clusters of aligned spins with bond probability :math:`p = 1 - e^{-\beta J}`, suppressing critical slowing down.
+
+Exact Analytical Benchmarks
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+On a 2D square lattice:
+
+.. math::
+
+   e^{\beta_c J} = 1 + \sqrt{q} \implies \beta_c = \frac{\ln(1 + \sqrt{q})}{J}
+
+* :math:`q = 2` (Ising limit): :math:`\beta_c = \ln(1 + \sqrt{2}) \approx 0.8814`, with critical exponents :math:`\nu = 1, \beta = 1/8, \gamma = 7/4`.
+* :math:`q = 3`: :math:`\beta_c = \ln(1 + \sqrt{3}) \approx 1.0051`, with :math:`\nu = 5/6, \beta = 1/9, \gamma = 13/9`.
+* :math:`q = 4`: :math:`\beta_c = \ln(3) \approx 1.0986`, with :math:`\nu = 2/3, \beta = 1/12, \gamma = 7/6`.
+
 
 API Reference
 -------------

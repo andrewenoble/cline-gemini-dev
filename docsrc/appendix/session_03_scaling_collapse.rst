@@ -105,16 +105,69 @@ Turn-by-Turn Breakdown
    .. tip::
       **Takeaway**: Aligning on order parameter generalization before finalizing code ensures the implementation is both theoretically sound and extensible.
 
-.. card:: Turn 3: Verification, Typing, & Documentation
+.. card:: Turn 3: Verification, Typing, & Initial Docs
    :class-card: sd-mb-3
 
    **Agent Actions**:
 
-   1. Expanded the test suite with 26 comprehensive unit and integration tests across ``tests/test_potts.py``, ``tests/test_maps.py``, ``tests/test_scaling.py``, and ``tests/test_cli.py``.
+   1. Expanded the test suite with 26 unit and integration tests across ``tests/test_potts.py``, ``tests/test_maps.py``, ``tests/test_scaling.py``, and ``tests/test_cli.py``.
    2. Verified 100% test passing in 1.2s via ``uv run pytest``.
    3. Ran Astral's ``ty`` type checker (``uv run ty check``), resolving generic invariance warnings using ``collections.abc.Mapping``.
    4. Formatted and linted all files with ``ruff`` (``uv run ruff check`` and ``uv run ruff format``).
-   5. Built the full Sphinx documentation suite with zero warnings (``uv run sphinx-build -W -b html docsrc docsrc/_build/html``).
+   5. Built the Sphinx documentation suite with zero warnings (``uv run sphinx-build -W -b html docsrc docsrc/_build/html``).
+
+.. card:: Turn 4: Academic Neutrality & Section Headers
+   :class-card: sd-mb-3
+
+   **User Prompt**:
+
+   .. code-block:: text
+
+      Remove all mention of "Physics Faculty" in the appendix. Please just use "Overview", etc.
+
+   **Agent Actions**:
+
+   1. Systematically searched all appendix files for occurrences of ``"Physics Faculty"``.
+   2. Replaced targeted headers across ``session_01_potts_wolff.rst``, ``session_02_ci_cd_pydata.rst``, and ``session_03_scaling_collapse.rst`` with a clean, universal ``"Overview"``.
+   3. Updated ``docsrc/appendix/index.rst`` to refer to general researchers and computational scientists.
+   4. Confirmed zero remaining occurrences via ``grep -rni "faculty" docsrc/appendix/``.
+
+.. card:: Turn 5: Permanent Asset Embedding & Automated Deployment
+   :class-card: sd-mb-3
+
+   **User Prompt**:
+
+   .. code-block:: text
+
+      where are the tmp plots you generated along the way showing the scaling collapse? did those make it into the appendix
+
+   **Agent Actions**:
+
+   1. Generated the publication-grade 6-panel Figure 2 scaling collapse plot directly into ``docsrc/_static/fig2_scaling_collapse.png``.
+   2. Embedded the figure with detailed scientific captions into both ``docsrc/appendix/session_03_scaling_collapse.rst`` and the main ``docsrc/index.rst``.
+   3. Added test coverage in ``tests/test_cli.py`` verifying file-based plot generation, achieving 98% overall test coverage.
+   4. Committed and pushed to ``main``, watching GitHub Actions automatically run CI and deploy the updated site to GitHub Pages.
+
+.. card:: Turn 6: Reconsidering Title & Homepage Architecture
+   :class-card: sd-mb-3
+
+   **User Prompt**:
+
+   .. code-block:: text
+
+      Title and organization of https://andrewenoble.github.io/cline-gemini-dev/index.html should also be fully reconsidered and redone - as the scope of this repo is now much richer and broader than just Potts simulations.
+
+   **Agent Actions**:
+
+   1. Redesigned ``docsrc/index.rst`` from a Potts-centric tutorial into a comprehensive scientific platform:
+      * **New Title**: *Critical Synchronization & Ising Universality in Spatial Populations*.
+      * **Scientific Scope**: Clarified the central ecological question of long-range synchrony emerging without external Moran forcing, mapped to 2D Ising universality.
+      * **Interactive Feature Cards**: Visual overview of coupled map lattices, Potts/Ising Wolff simulations, and scaling collapse theory.
+      * **Figure 2 Showcase**: Prominent display of the reproduced 6-panel scaling collapse plot.
+      * **Three-Command Workflow**: Clear, tabbed CLI examples for ``potts-stats``, ``map-stats``, and ``plot-scaling``.
+      * **Mathematical Formulations**: Exact analytical benchmarks for Potts :math:`\beta_c(q)` and per-capita non-linear maps.
+   2. Updated ``pyproject.toml`` project description to match the expanded scope.
+
 
 
 

@@ -1,7 +1,7 @@
 [project]
 name = "cline-gemini-dev"
 version = "0.1.0"
-description = "Add your description here"
+description = "Emergent synchronization and Ising universality in spatial populations and Potts models"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
