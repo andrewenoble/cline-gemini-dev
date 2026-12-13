@@ -139,6 +139,14 @@ The three command-line tools generate simulation outputs and publication-grade p
 2. ``uv run map-stats --map ricker -L 16 32 64 -o map_stats.json``
 3. ``uv run plot-scaling --map-data map_stats.json --potts-data potts_stats.json -o fig2_scaling_collapse.png``
 
+.. figure:: _static/fig2_scaling_collapse.png
+   :align: center
+   :alt: Figure 2 Scaling Collapse (Noble et al., 2015)
+   :width: 90%
+
+   **Figure 2 Scaling Collapse**: 6-panel reproduction of Noble et al. (Nature Communications 6:6664, 2015).
+
+
 Coupled Map Lattices & First-Class Functions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
