@@ -119,9 +119,84 @@ At :math:`\beta < \beta_c` (high temperature), the system is disordered and magn
 At :math:`\beta > \beta_c` (low temperature), ordered domains form and :math:`M \to 1`.
 
 API Reference
+
+Critical Scaling Collapse & Fig 2 Reproduction
+----------------------------------------------
+
+This repository reproduces and extends the universal scaling collapse of **Noble, Machta & Hastings (Nature Communications 6:6664, 2015)**:
+
+.. math::
+
+   m_L = b_{\mathrm{model}}^{-1} L^{-\beta/\nu} F_m\left(a_{\mathrm{model}} L^{1/\nu} \tau\right)
+
+   \chi_L = b_{\mathrm{model}}^{-2} L^{\gamma/\nu} F_\chi\left(a_{\mathrm{model}} L^{1/\nu} \tau\right)
+
+   \xi_L = L F_\xi\left(a_{\mathrm{model}} L^{1/\nu} \tau\right)
+
+The three command-line tools generate simulation outputs and publication-grade plots:
+
+1. ``uv run potts-stats -q 2 -L 64 -o potts_stats.json``
+2. ``uv run map-stats --map ricker -L 16 32 64 -o map_stats.json``
+3. ``uv run plot-scaling --map-data map_stats.json --potts-data potts_stats.json -o fig2_scaling_collapse.png``
+
+Coupled Map Lattices & First-Class Functions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Spatial population dynamics are modeled on 2D square lattices with periodic boundary conditions, multiplicative white noise :math:`\lambda`, and dispersal fraction :math:`\epsilon`:
+
+.. math::
+
+   X_{j, t+1} = (1 - \epsilon) X_{j, t} f(X_{j, t}) (1 + \lambda \xi_{j, t}) + \frac{\epsilon}{z} \sum_{k \in \mathcal{N}_j} X_{k, t} f(X_{k, t}) (1 + \lambda \xi_{k, t})
+
+Any Python callable ``f(x, r)`` can be provided as a first-class function. Built-in models include:
+
+* **Ricker Map**: :math:`f(x) = e^{r(1 - x)}` (:math:`r=2.3, \epsilon=0.1, \lambda_c=0.14131`)
+* **Logistic Map**: :math:`f(x) = r(1 - x)` (:math:`r=3.3, \epsilon=0.1, \lambda_c=0.05074`)
+
+Order Parameters for :math:`q`-Cycles
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For 2-cycles (:math:`q=2`), the canonical local amplitude is:
+
+.. math::
+
+   m_{j, t} = \frac{1}{2} (-1)^{t+1} (X_{j, t+1} - X_{j, t})
+
+For generalized :math:`q`-cycles (:math:`q \ge 2`), the default order parameter uses discrete Fourier phase weighting across the :math:`q` states:
+
+.. math::
+
+   \Phi_j = \frac{1}{q} \sum_{k=0}^{q-1} e^{i 2\pi k / q} X_{k, j}
+
+Users may also supply their own custom order parameter callable via ``order_param_func`` to ``simulate_map_point`` and ``scan_map``.
+
+API Reference
 -------------
 
+Potts Model
+~~~~~~~~~~~
 .. automodule:: cline_gemini_dev.potts
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Coupled Map Lattice
+~~~~~~~~~~~~~~~~~~~
+.. automodule:: cline_gemini_dev.maps
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Scaling Collapse & Plotting
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.. automodule:: cline_gemini_dev.scaling
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Command-Line Interface
+~~~~~~~~~~~~~~~~~~~~~~
+.. automodule:: cline_gemini_dev.cli
    :members:
    :undoc-members:
    :show-inheritance:

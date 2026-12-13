@@ -232,3 +232,177 @@ def run_simulation(
         "final_energy": model.energy(),
         "mean_cluster_size": mean_cluster,
     }
+
+
+def potts_critical_exponents(q: int) -> dict[str, float]:
+    """Return the exact 2D Potts critical exponents (nu, beta, gamma) for q in {2, 3, 4}."""
+    if q == 2:
+        return {"nu": 1.0, "beta": 0.125, "gamma": 1.75}
+    elif q == 3:
+        return {"nu": 5.0 / 6.0, "beta": 1.0 / 9.0, "gamma": 13.0 / 9.0}
+    elif q == 4:
+        return {"nu": 2.0 / 3.0, "beta": 1.0 / 12.0, "gamma": 7.0 / 6.0}
+    else:
+        # Approximate values for q > 4 (first-order transition regime in 2D)
+        return {"nu": 1.0, "beta": 1.0 / (2.0 * q), "gamma": 2.0 - 1.0 / q}
+
+
+def compute_potts_order_and_structure(
+    lattice: list[list[int]], q: int
+) -> tuple[float, float, float]:
+    """Compute instantaneous Potts order parameter ``|m|`` and structure factor (G(0,0), G(k_min))."""
+    import numpy as np
+
+    arr = np.array(lattice, dtype=np.int32)
+    N = arr.size
+
+    # Calculate Potts magnetization magnitude |m|
+    counts = np.bincount(arr.ravel(), minlength=q)
+    p = counts / float(N)
+    sum_p2 = float(np.sum(p**2))
+    m_val = math.sqrt(max(0.0, (q * sum_p2 - 1.0) / (q - 1.0)))
+
+    # Structure factor via 2D FFT
+    g00 = float(N * (m_val**2))
+    gk_sum = 0.0
+
+    if q == 2:
+        # Ising spin representation s in {-1, +1}
+        spin = np.where(arr == 0, 1.0, -1.0)
+        ft = np.fft.fft2(spin)
+        abs_sq = np.abs(ft) ** 2
+        gk = float(0.5 * (abs_sq[1, 0] + abs_sq[0, 1]) / N)
+    else:
+        for s in range(q):
+            mask = (arr == s).astype(float) - (1.0 / q)
+            ft = np.fft.fft2(mask)
+            abs_sq = np.abs(ft) ** 2
+            gk_sum += float(0.5 * (abs_sq[1, 0] + abs_sq[0, 1]))
+        gk = float((q / ((q - 1.0) * N)) * gk_sum)
+
+    return m_val, g00, gk
+
+
+def simulate_potts_point(
+    size: int = 32,
+    q: int = 2,
+    beta: float | None = None,
+    tau: float | None = None,
+    steps: int = 2000,
+    burnin: int = 500,
+    sample_interval: int = 5,
+    J: float = 1.0,
+    cold_start: bool = False,
+    seed: int | None = None,
+) -> dict[str, Any]:
+    """Simulate the 2D Potts model at a single inverse temperature / tau."""
+    beta_c = critical_beta(q, J)
+
+    if beta is None:
+        if tau is not None:
+            # tau = (beta_c - beta) / beta_c => beta = beta_c * (1 - tau)
+            beta = beta_c * (1.0 - tau)
+        else:
+            beta = beta_c
+
+    # Reduced temperature tau_T = (T - Tc) / T = (beta_c - beta) / beta_c
+    tau_T = (beta_c - beta) / beta_c if beta_c > 0 else 0.0
+
+    model = PottsModel(
+        size=size,
+        q=q,
+        beta=beta,
+        J=J,
+        cold_start=cold_start,
+        seed=seed,
+    )
+
+    # Burn-in
+    model.run(burnin)
+
+    m_samples: list[float] = []
+    g00_sum = 0.0
+    gk_sum = 0.0
+    n_samples = 0
+
+    remaining = steps
+    while remaining > 0:
+        chunk = min(remaining, sample_interval)
+        model.run(chunk)
+        remaining -= chunk
+
+        m_val, g00, gk = compute_potts_order_and_structure(model.lattice, q)
+        m_samples.append(m_val)
+        g00_sum += g00
+        gk_sum += gk
+        n_samples += 1
+
+    import numpy as np
+
+    m_arr = np.array(m_samples)
+    m_L = float(np.mean(m_arr))
+    m2_mean = float(np.mean(m_arr**2))
+    m4_mean = float(np.mean(m_arr**4))
+
+    N = size * size
+    chi_L = float(N * (m2_mean - m_L**2))
+    binder_u = float(1.0 - m4_mean / (3.0 * (m2_mean**2))) if m2_mean > 0 else 0.0
+
+    mean_g00 = g00_sum / n_samples if n_samples > 0 else 0.0
+    mean_gk = gk_sum / n_samples if n_samples > 0 else 0.0
+
+    if mean_gk > 0 and mean_g00 > mean_gk:
+        xi_L = float((size / (2.0 * math.pi)) * math.sqrt(mean_g00 / mean_gk - 1.0))
+    else:
+        xi_L = 0.0
+
+    return {
+        "size": size,
+        "N": N,
+        "q": q,
+        "beta": beta,
+        "beta_c": beta_c,
+        "tau": tau_T,
+        "m_L": m_L,
+        "chi_L": max(0.0, chi_L),
+        "xi_L": xi_L,
+        "binder_u": binder_u,
+        "n_samples": n_samples,
+    }
+
+
+def scan_potts(
+    size: int = 32,
+    q: int = 2,
+    taus: list[float] | None = None,
+    tau_range: tuple[float, float] = (-0.15, 0.15),
+    n_points: int = 15,
+    steps: int = 2000,
+    burnin: int = 500,
+    sample_interval: int = 5,
+    J: float = 1.0,
+    seed: int | None = None,
+) -> list[dict[str, Any]]:
+    """Scan a range of reduced temperatures for the 2D Potts model."""
+    import numpy as np
+
+    if taus is None:
+        taus = [float(t) for t in np.linspace(tau_range[0], tau_range[1], n_points)]
+
+    results: list[dict[str, Any]] = []
+    base_seed = seed if seed is not None else 42
+    for idx, tau_val in enumerate(taus):
+        pt = simulate_potts_point(
+            size=size,
+            q=q,
+            tau=tau_val,
+            steps=steps,
+            burnin=burnin,
+            sample_interval=sample_interval,
+            J=J,
+            seed=base_seed + idx * 1000,
+        )
+        pt["model_name"] = "Ising" if q == 2 else f"Potts(q={q})"
+        results.append(pt)
+
+    return results

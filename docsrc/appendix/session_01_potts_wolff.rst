@@ -21,8 +21,8 @@ simulation with the Wolff cluster algorithm, automated tests, and Sphinx documen
       * In-place cluster tracking without extra memory allocations
       * Autonomous closed-loop tool execution and unit test verification
 
-Overview for Physics Faculty
-----------------------------
+Overview
+--------
 
 Working with an agentic AI coding environment is fundamentally different from using a chat assistant:
 

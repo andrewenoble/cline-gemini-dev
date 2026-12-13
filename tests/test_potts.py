@@ -157,3 +157,44 @@ def test_cli_main(capsys: pytest.CaptureFixture[str]) -> None:
     captured = capsys.readouterr()
     assert "2D Potts Model" in captured.out
     assert "Final Magnetization" in captured.out
+
+
+def test_potts_critical_exponents() -> None:
+    from cline_gemini_dev import potts_critical_exponents
+
+    exp2 = potts_critical_exponents(2)
+    assert exp2["nu"] == 1.0
+    assert exp2["beta"] == 0.125
+    assert exp2["gamma"] == 1.75
+
+    exp3 = potts_critical_exponents(3)
+    assert math.isclose(exp3["nu"], 5.0 / 6.0)
+    assert math.isclose(exp3["beta"], 1.0 / 9.0)
+    assert math.isclose(exp3["gamma"], 13.0 / 9.0)
+
+    exp4 = potts_critical_exponents(4)
+    assert math.isclose(exp4["nu"], 2.0 / 3.0)
+    assert math.isclose(exp4["beta"], 1.0 / 12.0)
+    assert math.isclose(exp4["gamma"], 7.0 / 6.0)
+
+
+def test_simulate_potts_point_and_scan() -> None:
+    from cline_gemini_dev import scan_potts, simulate_potts_point
+
+    # Test point simulation for q=2
+    pt = simulate_potts_point(size=8, q=2, tau=0.0, steps=50, burnin=10, seed=42)
+    assert pt["size"] == 8
+    assert pt["q"] == 2
+    assert "m_L" in pt
+    assert "chi_L" in pt
+    assert "xi_L" in pt
+    assert 0.0 <= pt["m_L"] <= 1.0
+    assert pt["chi_L"] >= 0.0
+    assert pt["xi_L"] >= 0.0
+
+    # Test scan for q=3
+    pts = scan_potts(
+        size=8, q=3, tau_range=(-0.1, 0.1), n_points=3, steps=30, burnin=5, seed=1
+    )
+    assert len(pts) == 3
+    assert pts[0]["model_name"] == "Potts(q=3)"

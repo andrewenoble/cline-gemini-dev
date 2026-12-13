@@ -2,8 +2,8 @@ Appendix: Agentic Coding Case Studies
 ======================================
 
 This appendix documents turn-by-turn development sessions between domain researchers and an AI coding agent
-(Cline with Gemini Flash). Its goal is to provide practical, repeatable training examples for statistical physics
-professors and computational scientists who are new to agentic development workflows.
+(Cline with Gemini Flash). Its goal is to provide practical, repeatable training examples for researchers
+and computational scientists who are new to agentic development workflows.
 
 .. note::
 
@@ -54,12 +54,20 @@ Available Case Studies
       Migration from ``mypy`` to Astral's ``ty`` type checker, 100% pytest test coverage, automated GitHub
       Pages deployment via ``gh`` API, and adoption of the wide scientific PyData Sphinx Theme.
 
+   .. grid-item-card:: Session 3: Scaling Collapse & Map Universality
+      :link: session_03_scaling_collapse
+      :link-type: doc
+
+      Reproduction of Fig 2 from Noble et al. (2015), C++ port to high-performance Python, 3 CLI tools,
+      generalization to :math:`q \ge 2` Potts models, first-class map functions, and custom order parameters.
+
 .. toctree::
    :maxdepth: 2
    :hidden:
 
    session_01_potts_wolff
    session_02_ci_cd_pydata
+   session_03_scaling_collapse
 
 Extending This Appendix
 -----------------------

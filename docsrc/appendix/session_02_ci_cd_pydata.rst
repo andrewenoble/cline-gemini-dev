@@ -22,8 +22,8 @@ infrastructure to match state-of-the-art standards in the scientific Python ecos
       * Deploying Sphinx docs via GitHub Actions and the ``gh`` REST API
       * Styling documentation with ``pydata-sphinx-theme`` and ``sphinx-design``
 
-Overview for Physics Faculty
-----------------------------
+Overview
+--------
 
 Computational physics codes frequently suffer from software rot when not tied to continuous integration.
 This session illustrates how an agent can set up professional-grade software engineering practices
